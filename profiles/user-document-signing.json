@@ -1,0 +1,55 @@
+{
+  "id": "user-document-signing",
+  "version": 1,
+  "status": "approved-draft",
+  "description": "Personal certificate for signing documents (PDF, Office) and e-mail. Signing only: no key encipherment.",
+  "issuer": "issuing-ca",
+  "key": { "algorithm": "RSA", "size": 3072, "generatedBy": "subscriber-browser", "acceptOnlyFromCsr": true },
+  "signatureHash": "SHA256",
+  "validity": { "years": 3, "notBeforeBackdateMinutes": 5, "capAtIssuerNotAfter": false, "refuseIfIssuerRemainingShorter": true },
+  "serial": { "randomBytes": 16 },
+  "csrChecks": {
+    "verifySignature": true,
+    "rejectDuplicateSpkiSha256": true,
+    "ignoreCsrSubjectAndExtensions": true
+  },
+  "subject": {
+    "note": "Built from the subscriber registry, never from the CSR. Order follows the list.",
+    "attributes": [
+      { "name": "C",                      "oid": "2.5.4.6",  "required": true,  "source": "config:COUNTRY" },
+      { "name": "O",                      "oid": "2.5.4.10", "required": true,  "source": "subscriber.org" },
+      { "name": "OU",                     "oid": "2.5.4.11", "required": false, "source": "subscriber.org_unit" },
+      { "name": "organizationIdentifier", "oid": "2.5.4.97", "required": false, "source": "subscriber.tax_code", "format": "MST as registered: 10 digits, or 10 digits + '-' + 3-digit branch suffix", "pattern": "^[0-9]{10}(-[0-9]{3})?$" },
+      { "name": "CN",                     "oid": "2.5.4.3",  "required": true,  "source": "subscriber.full_name" }
+    ]
+  },
+  "extensions": {
+    "basicConstraints": { "critical": true, "ca": false },
+    "keyUsage": { "critical": true, "usages": ["digitalSignature", "nonRepudiation"] },
+    "extendedKeyUsage": {
+      "critical": false,
+      "usages": [
+        { "oid": "1.3.6.1.5.5.7.3.4",        "name": "emailProtection (S/MIME signing)" },
+        { "oid": "1.3.6.1.5.5.7.3.36",       "name": "id-kp-documentSigning (RFC 9336)" },
+        { "oid": "1.3.6.1.4.1.311.10.3.12",  "name": "Microsoft Document Signing" },
+        { "oid": "1.2.840.113583.1.1.5",     "name": "Adobe Authentic Documents Trust" }
+      ]
+    },
+    "subjectAlternativeName": { "critical": false, "rfc822Name": "subscriber.email" },
+    "subjectKeyIdentifier": { "critical": false },
+    "authorityKeyIdentifier": { "critical": false, "include": "keyIdentifier" },
+    "certificatePolicies": {
+      "critical": false,
+      "policies": [ { "oid": "2.25.102381839789256677817083431752719801419.1", "cpsUri": "https://{BASE_HOST}/cps" } ]
+    },
+    "crlDistributionPoints": { "critical": false, "uris": ["{BASE_URL}/crl/{ISSUER_SERIAL_HEX}.crl"] },
+    "authorityInfoAccess": {
+      "critical": false,
+      "caIssuers": ["{BASE_URL}/ca/{ISSUER_SERIAL_HEX}.crt"],
+      "ocsp": [],
+      "ocspFromPhase": 3,
+      "ocspUriWhenEnabled": "{BASE_URL}/ocsp"
+    }
+  },
+  "pkcs12": { "encryption": "AES-256-CBC", "kdf": "PBKDF2-SHA256", "iterations": 600000, "assembledBy": "subscriber-browser", "minimumWindows": "10 1709" }
+}

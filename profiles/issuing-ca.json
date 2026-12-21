@@ -1,0 +1,37 @@
+{
+  "id": "issuing-ca",
+  "version": 1,
+  "status": "approved-draft",
+  "description": "Subordinate Issuing CA signed by the Root CA. Signs subscriber and OCSP responder certificates and the Issuing CRL.",
+  "issuer": "root-ca",
+  "key": { "algorithm": "RSA", "size": 3072 },
+  "signatureHash": "SHA256",
+  "validity": { "years": 10, "notBeforeBackdateMinutes": 5, "capAtIssuerNotAfter": true },
+  "serial": { "randomBytes": 16 },
+  "replaceWhenRemainingYearsBelow": 3,
+  "subject": {
+    "attributes": [
+      { "name": "C",  "oid": "2.5.4.6",  "required": true, "source": "config:COUNTRY" },
+      { "name": "O",  "oid": "2.5.4.10", "required": true, "source": "config:ORG_NAME" },
+      { "name": "CN", "oid": "2.5.4.3",  "required": true, "source": "ceremony", "example": "{ORG_NAME} Issuing CA G1" }
+    ]
+  },
+  "extensions": {
+    "basicConstraints": { "critical": true, "ca": true, "pathLength": 0 },
+    "keyUsage": { "critical": true, "usages": ["keyCertSign", "cRLSign"] },
+    "subjectKeyIdentifier": { "critical": false },
+    "authorityKeyIdentifier": { "critical": false, "include": "keyIdentifier" },
+    "certificatePolicies": {
+      "critical": false,
+      "policies": [ { "oid": "2.25.102381839789256677817083431752719801419.1", "cpsUri": "https://{BASE_HOST}/cps" } ]
+    },
+    "crlDistributionPoints": { "critical": false, "uris": ["{BASE_URL}/crl/{ISSUER_SERIAL_HEX}.crl"] },
+    "authorityInfoAccess": {
+      "critical": false,
+      "caIssuers": ["{BASE_URL}/ca/{ISSUER_SERIAL_HEX}.crt"],
+      "ocsp": []
+    },
+    "extendedKeyUsage": null
+  },
+  "crl": { "nextUpdateDays": 7, "resignEveryHours": 24, "alertWhenRemainingHours": 48, "includeCrlNumber": true, "includeAuthorityKeyIdentifier": true, "includeReasonCodes": true }
+}
