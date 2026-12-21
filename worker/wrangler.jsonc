@@ -1,0 +1,38 @@
+// Development / test configuration. It holds placeholders only.
+// For production copy this file to wrangler.production.jsonc (git-ignored), fill in the
+// real database_id, domain and mail sender, and deploy with:
+//   npx wrangler deploy -c wrangler.production.jsonc
+// See docs/deployment.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "private-ca",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "private-ca",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": { "crons": ["0 */6 * * *"] },
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "vars": {
+    "PUBLIC_BASE_URL": "http://localhost:8787",
+    "PORTAL_ORIGIN": "http://localhost:8787",
+    "ORG_NAME": "Example Company",
+    "MAIL_FROM": "no-reply@example.com",
+    "MAIL_FROM_NAME": "PKI",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "TURNSTILE_SITE_KEY": "",
+    "DEV_MODE": "1"
+  },
+  "observability": { "enabled": true }
+}

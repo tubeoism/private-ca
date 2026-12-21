@@ -1,0 +1,28 @@
+{
+  "name": "private-ca-worker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build:portal": "node scripts/build-portal.mjs",
+    "dev": "npm run build:portal && wrangler dev",
+    "deploy": "npm run build:portal && wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build:portal && vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply private-ca --local",
+    "db:migrate:remote": "wrangler d1 migrations apply private-ca --remote"
+  },
+  "dependencies": {
+    "asn1js": "3.1.0",
+    "pkijs": "3.4.3"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.0",
+    "@cloudflare/workers-types": "5.20261217.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.1",
+    "vitest": "4.1.12",
+    "wrangler": "4.176.0"
+  }
+}

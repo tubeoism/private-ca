@@ -74,3 +74,9 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Production Worker configuration (holds the real domain and database id)
+worker/wrangler.production.jsonc
+# Built portal bundle
+worker/public/assets/portal.js
+worker/public/assets/portal.js.map
