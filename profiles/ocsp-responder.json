@@ -1,7 +1,7 @@
 {
   "id": "ocsp-responder",
   "version": 1,
-  "status": "draft-phase-3",
+  "status": "approved-draft",
   "description": "Delegated OCSP responder certificate. Its key lives in the Worker and can sign status responses only, never certificates.",
   "issuer": "issuing-ca",
   "key": { "algorithm": "ECDSA", "curve": "P-256", "generatedBy": "admin-console" },
