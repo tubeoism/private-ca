@@ -1,0 +1,29 @@
+{
+  "id": "ocsp-responder",
+  "version": 1,
+  "status": "draft-phase-3",
+  "description": "Delegated OCSP responder certificate. Its key lives in the Worker and can sign status responses only, never certificates.",
+  "issuer": "issuing-ca",
+  "key": { "algorithm": "ECDSA", "curve": "P-256", "generatedBy": "admin-console" },
+  "signatureHash": "SHA256",
+  "validity": { "days": 90, "notBeforeBackdateMinutes": 5, "renewWhenRemainingDays": 30 },
+  "serial": { "randomBytes": 16 },
+  "subject": {
+    "attributes": [
+      { "name": "C",  "oid": "2.5.4.6",  "required": true, "source": "config:COUNTRY" },
+      { "name": "O",  "oid": "2.5.4.10", "required": true, "source": "config:ORG_NAME" },
+      { "name": "CN", "oid": "2.5.4.3",  "required": true, "source": "generated", "example": "{ORG_NAME} OCSP Responder G1" }
+    ]
+  },
+  "extensions": {
+    "basicConstraints": { "critical": true, "ca": false },
+    "keyUsage": { "critical": true, "usages": ["digitalSignature"] },
+    "extendedKeyUsage": { "critical": false, "usages": [ { "oid": "1.3.6.1.5.5.7.3.9", "name": "OCSPSigning" } ] },
+    "ocspNoCheck": { "critical": false, "oid": "1.3.6.1.5.5.7.48.1.5" },
+    "subjectKeyIdentifier": { "critical": false },
+    "authorityKeyIdentifier": { "critical": false, "include": "keyIdentifier" },
+    "crlDistributionPoints": null,
+    "authorityInfoAccess": null
+  },
+  "responses": { "validityHours": 24, "hashAlgorithm": "SHA256", "methods": ["GET", "POST"], "transport": "http" }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "root-ca",
+  "version": 1,
+  "status": "approved-draft",
+  "description": "Self-signed Root CA. Kept offline; used only to sign Issuing CA certificates and Root CRLs.",
+  "key": { "algorithm": "RSA", "size": 4096 },
+  "signatureHash": "SHA256",
+  "validity": { "years": 20, "notBeforeBackdateMinutes": 5 },
+  "serial": { "randomBytes": 16 },
+  "subject": {
+    "attributes": [
+      { "name": "C",  "oid": "2.5.4.6",  "required": true,  "source": "config:COUNTRY" },
+      { "name": "O",  "oid": "2.5.4.10", "required": true,  "source": "config:ORG_NAME" },
+      { "name": "CN", "oid": "2.5.4.3",  "required": true,  "source": "ceremony", "example": "{ORG_NAME} Root CA R1" }
+    ]
+  },
+  "extensions": {
+    "basicConstraints": { "critical": true, "ca": true, "pathLength": 1 },
+    "keyUsage": { "critical": true, "usages": ["keyCertSign", "cRLSign"] },
+    "subjectKeyIdentifier": { "critical": false },
+    "authorityKeyIdentifier": { "critical": false, "include": "keyIdentifier" },
+    "certificatePolicies": null,
+    "crlDistributionPoints": null,
+    "authorityInfoAccess": null,
+    "extendedKeyUsage": null
+  },
+  "crl": { "nextUpdateDays": 365, "includeCrlNumber": true, "includeAuthorityKeyIdentifier": true, "includeReasonCodes": true }
+}
