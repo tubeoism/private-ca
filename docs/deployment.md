@@ -80,8 +80,11 @@ responder; it does not affect issued certificates.
 Windows and Acrobat fetch revocation data over plain HTTP. The Worker itself redirects portal
 traffic to HTTPS and serves `/crl/*`, `/ca/*` and `/ocsp` over HTTP. On the zone:
 
-- leave **Always Use HTTPS** off for `pki.example.com`: if it is on for the zone, add a
-  Configuration Rule for that host name that turns off Always Use HTTPS and Automatic HTTPS Rewrites;
+- **Always Use HTTPS** cannot be switched off for one host (Configuration Rules have no such
+  setting, and it also applies to Worker custom domains). If it is on for the zone, first create a
+  Redirect Rule with expression `(not ssl and http.host ne "pki.example.com")`, target
+  `concat("https://", http.host, http.request.uri.path)`, status 301, preserve query string;
+  check it with Trace, then turn **Always Use HTTPS** off. Other hosts keep their HTTPS redirect;
 - zone-wide HSTS with `includeSubDomains` only affects browsers (the portal is HTTPS anyway);
   Windows and Acrobat revocation checks do not apply HSTS.
 
