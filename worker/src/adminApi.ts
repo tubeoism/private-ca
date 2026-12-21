@@ -24,6 +24,7 @@ const routes: [string, RegExp, Handler][] = [
   ["POST", /^\/api\/admin\/certificates\/([0-9a-f]{2,40})\/revoke$/, revokeCertificate],
   ["GET", /^\/api\/admin\/revocations$/, listRevocations],
   ["POST", /^\/api\/admin\/ca-certs$/, publishCaCert],
+  ["POST", /^\/api\/admin\/ca-certs\/([0-9a-f]{2,40})\/revoke$/, revokeCaCert],
   ["POST", /^\/api\/admin\/crls$/, uploadCrl],
   ["POST", /^\/api\/admin\/ocsp\/csr$/, ocspCsr],
   ["POST", /^\/api\/admin\/ocsp\/cert$/, ocspCert],
@@ -374,7 +375,7 @@ async function listRevocations({ req, env }: Parameters<Handler>[0]) {
   // Root CRLs list revoked Issuing/OCSP CA certificates; Issuing CRLs list subscriber certificates.
   const entries =
     ca.role === "root"
-      ? await env.DB.prepare("SELECT serial_hex, published_at AS revoked_at, 'caCompromise' AS reason FROM ca_certs WHERE issuer_serial = ? AND status = 'revoked'").bind(issuer).all()
+      ? await env.DB.prepare("SELECT serial_hex, revoked_at, 'caCompromise' AS reason FROM ca_certs WHERE issuer_serial = ? AND status = 'revoked' AND revoked_at IS NOT NULL").bind(issuer).all()
       : await env.DB.prepare("SELECT serial_hex, revoked_at, revocation_reason AS reason FROM certificates WHERE issuer_serial = ? AND status = 'revoked' AND revoked_at IS NOT NULL ORDER BY revoked_at").bind(issuer).all();
   const last = await env.DB.prepare("SELECT MAX(crl_number) AS n FROM crl_publications WHERE issuer_serial = ?").bind(issuer).first<{ n: number | null }>();
   return json({ entries: entries.results, last_crl_number: last?.n ?? 0 });
@@ -406,6 +407,21 @@ async function publishCaCert({ env, admin, body }: Parameters<Handler>[0]) {
   }
   await audit(env.DB, { actorType: "admin", actorId: actor(admin), action: `ca.publish_${r.role}`, entity: "ca_cert", entityId: cert.serialHex, detail: { subject: cert.subject, sig: admin.signature } });
   return json({ serial_hex: cert.serialHex }, 201);
+}
+
+/**
+ * Revokes an Issuing CA (compromise procedure). Subscriber certificates under it stop being
+ * issued at once; relying parties see the revocation once a new Root CRL is signed offline.
+ */
+async function revokeCaCert({ env, admin, params }: Parameters<Handler>[0]) {
+  const serial = params[0]!;
+  const res = await env.DB.prepare("UPDATE ca_certs SET status = 'revoked', revoked_at = ? WHERE serial_hex = ? AND role = 'issuing' AND status = 'active'")
+    .bind(nowIso(), serial)
+    .run();
+  if (!res.meta.changes) throw new HttpError(404, "No such active Issuing CA.");
+  await audit(env.DB, { actorType: "admin", actorId: actor(admin), action: "ca.revoke_issuing", entity: "ca_cert", entityId: serial, detail: { sig: admin.signature } });
+  await env.DB.prepare("UPDATE ocsp_keys SET status = 'retired' WHERE issuer_serial = ? AND status = 'active'").bind(serial).run();
+  return json({ ok: true });
 }
 
 async function uploadCrl({ env, admin, body }: Parameters<Handler>[0]) {

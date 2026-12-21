@@ -48,6 +48,7 @@ public sealed class WorkerClient
     public Task<CertificateList> CertificatesAsync(string? status = null, CancellationToken ct = default) => SendAsync<CertificateList>(HttpMethod.Get, "/api/admin/certificates" + (status is null ? "" : $"?status={Uri.EscapeDataString(status)}"), null, ct);
     public Task RevokeAsync(string serialHex, string reason, CancellationToken ct = default) => SendAsync<object>(HttpMethod.Post, $"/api/admin/certificates/{serialHex}/revoke", new RevokeRequest(reason), ct);
     public Task<RevocationList> RevocationsAsync(string issuerSerial, CancellationToken ct = default) => SendAsync<RevocationList>(HttpMethod.Get, $"/api/admin/revocations?issuer_serial={issuerSerial}", null, ct);
+    public Task RevokeIssuingCaAsync(string serialHex, CancellationToken ct = default) => SendAsync<object>(HttpMethod.Post, $"/api/admin/ca-certs/{serialHex}/revoke", new { }, ct);
     public Task PublishCaCertAsync(CaCertUpload r, CancellationToken ct = default) => SendAsync<object>(HttpMethod.Post, "/api/admin/ca-certs", r, ct);
     public Task<CrlUploadResult> UploadCrlAsync(CrlUpload r, CancellationToken ct = default) => SendAsync<CrlUploadResult>(HttpMethod.Post, "/api/admin/crls", r, ct);
     public Task<OcspCsr> NewOcspKeyAsync(CancellationToken ct = default) => SendAsync<OcspCsr>(HttpMethod.Post, "/api/admin/ocsp/csr", new { }, ct);

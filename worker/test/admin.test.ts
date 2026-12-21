@@ -137,3 +137,20 @@ describe("audit trail", () => {
     await expect(tenv.DB.prepare("DELETE FROM audit_log").run()).rejects.toThrow(/append-only/);
   });
 });
+
+describe("development helpers", () => {
+  it("does not expose the dev outbox outside DEV_MODE", async () => {
+    const prod = { ...env, DEV_MODE: "0" } as unknown as Env;
+    const r = await worker.fetch(new Request("https://pki.example.com/api/dev/outbox?email=a@example.com"), prod);
+    expect(r.status).toBe(404);
+  });
+
+  it("redirects plain-HTTP portal traffic to HTTPS but serves CRLs over HTTP outside DEV_MODE", async () => {
+    const prod = { ...env, DEV_MODE: "0" } as unknown as Env;
+    const portal = await worker.fetch(new Request("http://pki.example.com/"), prod);
+    expect(portal.status).toBe(301);
+    expect(portal.headers.get("location")).toBe("https://pki.example.com/");
+    const crl = await worker.fetch(new Request("http://pki.example.com/crl/aa.crl"), prod);
+    expect(crl.status).toBe(404);
+  });
+});

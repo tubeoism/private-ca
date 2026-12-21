@@ -24,6 +24,8 @@ export async function createOcspCsr(env: Env): Promise<{ id: string; csrPem: str
   const csr = new pkijs.CertificationRequest();
   csr.version = 0;
   csr.subject.typesAndValues.push(new pkijs.AttributeTypeAndValue({ type: "2.5.4.3", value: new asn1js.Utf8String({ value: "OCSP responder key" }) }));
+  // PKCS#10 requires the attributes [0] SET even when empty; strict parsers (.NET) reject it otherwise.
+  csr.attributes = [];
   await csr.subjectPublicKeyInfo.importKey(kp.publicKey);
   await csr.sign(kp.privateKey, "SHA-256");
   const der = csr.toSchema(true).toBER(false);

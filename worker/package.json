@@ -7,10 +7,11 @@
     "build:portal": "node scripts/build-portal.mjs",
     "dev": "npm run build:portal && wrangler dev",
     "deploy": "npm run build:portal && wrangler deploy",
-    "typecheck": "tsc --noEmit",
-    "test": "npm run build:portal && vitest run",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p portal",
+    "test": "npm run build:portal && vitest run && vitest run -c vitest.portal.config.ts",
     "db:migrate:local": "wrangler d1 migrations apply private-ca --local",
-    "db:migrate:remote": "wrangler d1 migrations apply private-ca --remote"
+    "db:migrate:remote": "wrangler d1 migrations apply private-ca --remote",
+    "e2e": "bash scripts/e2e.sh"
   },
   "dependencies": {
     "asn1js": "3.1.0",

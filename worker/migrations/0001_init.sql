@@ -26,7 +26,8 @@ CREATE TABLE ca_certs (
   cert_der      BLOB NOT NULL,
   spki_sha256   TEXT NOT NULL,
   status        TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'retired', 'revoked')),
-  published_at  TEXT NOT NULL
+  published_at  TEXT NOT NULL,
+  revoked_at    TEXT
 );
 
 CREATE TABLE requests (

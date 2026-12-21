@@ -5,7 +5,14 @@ import { isDev } from "./env";
 import { handleOcsp } from "./ocsp";
 import { handlePortal } from "./portalApi";
 import { handleCaCert, handleCps, handleCrl, handleInfo } from "./publicRoutes";
-import { errorResponse, HttpError } from "./util";
+import { errorResponse, HttpError, json } from "./util";
+
+/** Local development only: lets end-to-end tests read the mail that would have gone out. */
+async function devOutbox(req: Request, env: Env) {
+  const email = new URL(req.url).searchParams.get("email") ?? "";
+  const row = await env.DB.prepare("SELECT subject, text FROM dev_outbox WHERE to_email = ? ORDER BY id DESC LIMIT 1").bind(email).first();
+  return json(row ?? {});
+}
 
 /** Paths relying parties fetch over plain HTTP. Everything else is HTTPS only. */
 const PKI_PATH = /^\/(crl\/[0-9a-f]{2,40}\.crl|ca\/[0-9a-f]{2,40}\.crt|ocsp(\/.*)?)$/;
@@ -40,6 +47,7 @@ async function route(req: Request, env: Env): Promise<Response> {
   }
 
   if (path === "/cps") return handleCps();
+  if (path === "/api/dev/outbox" && isDev(env)) return devOutbox(req, env);
   if (path === "/api/public/info" && req.method === "GET") return handleInfo(env);
   if (path.startsWith("/api/admin/")) return handleAdmin(req, env);
   if (path.startsWith("/api/portal/")) return handlePortal(req, env);
