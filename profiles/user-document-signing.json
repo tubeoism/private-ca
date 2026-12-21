@@ -51,5 +51,5 @@
       "ocspUriWhenEnabled": "{BASE_URL}/ocsp"
     }
   },
-  "pkcs12": { "encryption": "AES-256-CBC", "kdf": "PBKDF2-SHA256", "iterations": 600000, "assembledBy": "subscriber-browser", "minimumWindows": "10 1709" }
+  "pkcs12": { "encryption": "AES-256-CBC", "kdf": "PBKDF2-SHA256", "iterations": 100000, "assembledBy": "subscriber-browser", "minimumWindows": "10 1709" }
 }

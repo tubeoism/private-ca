@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>PrivateCa.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The certificate profiles are the single source of truth; ship them with the library. -->
+    <EmbeddedResource Include="..\..\profiles\*.json" LogicalName="profiles/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
