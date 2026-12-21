@@ -80,11 +80,31 @@ responder; it does not affect issued certificates.
 Windows and Acrobat fetch revocation data over plain HTTP. The Worker itself redirects portal
 traffic to HTTPS and serves `/crl/*`, `/ca/*` and `/ocsp` over HTTP. On the zone:
 
-- leave **Always Use HTTPS** off for `pki.example.com` (or add a Configuration Rule that turns it off for that host);
-- do not enable HSTS for this host.
+- leave **Always Use HTTPS** off for `pki.example.com`: if it is on for the zone, add a
+  Configuration Rule for that host name that turns off Always Use HTTPS and Automatic HTTPS Rewrites;
+- zone-wide HSTS with `includeSubDomains` only affects browsers (the portal is HTTPS anyway);
+  Windows and Acrobat revocation checks do not apply HSTS.
 
 Check: `curl -I http://pki.example.com/` returns `301` to HTTPS, and `curl -I http://pki.example.com/api/public/info`
 also redirects, while `/crl/...` answers over HTTP once a CRL exists.
+
+### 3.6 Deploy from GitHub Actions (alternative to 3.1 to 3.3)
+
+The `deploy` workflow (manual, Actions → deploy → Run workflow) runs the tests, writes the
+production config from repository settings, applies migrations and deploys. Nothing
+deployment-specific is committed.
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `CLOUDFLARE_API_TOKEN` | API token: template **Edit Cloudflare Workers**, plus **Account → D1 → Edit**; zone limited to the PKI zone |
+| Variable | `CF_ACCOUNT_ID` | Cloudflare account id |
+| Variable | `D1_DATABASE_ID` | from `d1 create` |
+| Variable | `PKI_HOST` | `pki.example.com` |
+| Variable | `ORG_NAME`, `MAIL_FROM`, `MAIL_FROM_NAME` | as in 3.1 |
+| Variable | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `TURNSTILE_SITE_KEY` | after step 4 / 5; re-run the workflow |
+
+Worker secrets (3.4) are still set with `wrangler secret put` or in the dashboard
+(Workers → private-ca → Settings → Variables and Secrets).
 
 ## 4. Cloudflare Access for the admin API
 
