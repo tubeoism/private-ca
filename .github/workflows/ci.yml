@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+
+      - name: .NET build (includes the WPF console via EnableWindowsTargeting)
+        run: dotnet build --configuration Release
+
+      - name: .NET unit tests
+        run: dotnet test tests/PrivateCa.Core.Tests --configuration Release --no-build
+
+      - name: Worker install, type-check and tests
+        working-directory: worker
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
+      - name: End-to-end (local Worker + .NET + OpenSSL)
+        working-directory: worker
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: bash scripts/e2e.sh

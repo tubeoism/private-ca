@@ -9,7 +9,7 @@ to issue anything that does not match a profile. Changing a profile is a policy 
 | `root-ca.json` | Self-signed Root CA | Ready for phase 1 |
 | `issuing-ca.json` | Issuing CA under the Root | Ready for phase 1 |
 | `user-document-signing.json` | Subscriber document and e-mail signing | Ready for phase 1 |
-| `ocsp-responder.json` | Delegated OCSP responder | Phase 3 |
+| `ocsp-responder.json` | Delegated OCSP responder | Ready |
 
 ## Placeholders
 
@@ -44,6 +44,7 @@ Values in braces are filled in at signing time. Any unresolved placeholder block
 - `clientAuth` is deliberately not included; the agreed purpose is document and e-mail signing.
 - The Microsoft Document Signing OID is `1.3.6.1.4.1.311.10.3.12`.
 - E-mail addresses go only in the Subject Alternative Name, not in the subject DN.
-- The OCSP URL is left out of the Authority Information Access until the responder runs (phase 3),
-  so clients do not wait on an endpoint that does not exist yet.
+- Subscriber certificates carry the OCSP URL from the first production certificate, because the
+  URL cannot be added to a certificate later. Renew the OCSP responder before approving the first
+  request (see `docs/runbook.md`). If the responder is ever unavailable, clients fall back to the CRL.
 - Neither CA certificate carries an Extended Key Usage, to avoid chain-building problems on Windows.

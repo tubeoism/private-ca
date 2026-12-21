@@ -27,4 +27,8 @@ export interface Env {
   TURNSTILE_SECRET?: string;
 }
 
-export const isDev = (env: Env) => env.DEV_MODE === "1";
+/**
+ * Development mode relaxes Access, mail and HTTPS. As a safeguard it can never be active when the
+ * portal is configured with an https:// origin, i.e. in any real deployment.
+ */
+export const isDev = (env: Env) => env.DEV_MODE === "1" && !env.PORTAL_ORIGIN.startsWith("https://");

@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/PrivateCa.Admin/PrivateCa.Admin.csproj" />
     <Project Path="src/PrivateCa.Core/PrivateCa.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">

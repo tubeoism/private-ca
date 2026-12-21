@@ -139,6 +139,12 @@ describe("audit trail", () => {
 });
 
 describe("development helpers", () => {
+  it("ignores DEV_MODE when the portal origin is HTTPS", async () => {
+    const misconfigured = { ...env, DEV_MODE: "1", PORTAL_ORIGIN: "https://pki.example.com", ACCESS_TEAM_DOMAIN: "", ACCESS_AUD: "" } as unknown as Env;
+    expect((await worker.fetch(new Request("https://pki.example.com/api/admin/status"), misconfigured)).status).toBe(503);
+    expect((await worker.fetch(new Request("https://pki.example.com/api/dev/outbox?email=a@example.com"), misconfigured)).status).toBe(404);
+  });
+
   it("does not expose the dev outbox outside DEV_MODE", async () => {
     const prod = { ...env, DEV_MODE: "0" } as unknown as Env;
     const r = await worker.fetch(new Request("https://pki.example.com/api/dev/outbox?email=a@example.com"), prod);

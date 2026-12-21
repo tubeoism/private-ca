@@ -140,8 +140,6 @@ public sealed class AiaSpec : CriticalOnly
 {
     public List<string> CaIssuers { get; set; } = [];
     public List<string> Ocsp { get; set; } = [];
-    public int? OcspFromPhase { get; set; }
-    public string? OcspUriWhenEnabled { get; set; }
 }
 
 public sealed class OcspNoCheckSpec : CriticalOnly

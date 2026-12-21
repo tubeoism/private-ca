@@ -66,7 +66,7 @@ public sealed class CrlAndKeyTests(HierarchyFixture h)
         {
             var keyPath = Path.Combine(dir.FullName, "issuing.key.pem");
             using (var rsa = h.Issuing.GetRSAPrivateKey()!) KeyFiles.SaveEncrypted(rsa, keyPath, "correct horse battery staple");
-            KeyFiles.SaveCertificate(new X509Certificate2(h.Issuing.RawData), Path.Combine(dir.FullName, "issuing"));
+            KeyFiles.SaveCertificate(X509CertificateLoader.LoadCertificate(h.Issuing.RawData), Path.Combine(dir.FullName, "issuing"));
             Assert.StartsWith("-----BEGIN ENCRYPTED PRIVATE KEY-----", File.ReadAllText(keyPath));
 
             using var loaded = KeyFiles.LoadCaWithKey(Path.Combine(dir.FullName, "issuing.crt"), keyPath, "correct horse battery staple");

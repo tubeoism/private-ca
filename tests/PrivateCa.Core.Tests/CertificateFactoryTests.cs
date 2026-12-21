@@ -66,7 +66,7 @@ public sealed class CertificateFactoryTests(HierarchyFixture h)
         Assert.Contains(PolicyOid, PolicyOids(cert));
         var issuingHex = SerialNumbers.HexOf(h.Issuing);
         Assert.Equal([$"http://pki.example.com/crl/{issuingHex}.crl"], CdpUris(cert));
-        Assert.Empty(cert.Extensions.OfType<X509AuthorityInformationAccessExtension>().Single().EnumerateOcspUris());
+        Assert.Equal(["http://pki.example.com/ocsp"], cert.Extensions.OfType<X509AuthorityInformationAccessExtension>().Single().EnumerateOcspUris());
         Assert.InRange((cert.NotAfter - cert.NotBefore).TotalDays, 365 * 3 - 1, 365 * 3 + 2);
 
         using var chain = new X509Chain();
@@ -149,7 +149,7 @@ public sealed class CertificateFactoryTests(HierarchyFixture h)
         using (var withKey = cert.CopyWithPrivateKey(key))
         {
             var pw = Keys.KeyFiles.GeneratePassword();
-            var p12 = Keys.KeyFiles.ExportPkcs12(withKey, [new X509Certificate2(h.Issuing.RawData), new X509Certificate2(h.Root.RawData)], pw);
+            var p12 = Keys.KeyFiles.ExportPkcs12(withKey, [X509CertificateLoader.LoadCertificate(h.Issuing.RawData), X509CertificateLoader.LoadCertificate(h.Root.RawData)], pw);
             using var loaded = X509CertificateLoader.LoadPkcs12(p12, pw);
             Assert.True(loaded.HasPrivateKey);
             Assert.Equal(cert.Thumbprint, loaded.Thumbprint);

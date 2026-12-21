@@ -80,3 +80,4 @@ worker/wrangler.production.jsonc
 # Built portal bundle
 worker/public/assets/portal.js
 worker/public/assets/portal.js.map
+worker/public/assets/portal.js.LEGAL.txt

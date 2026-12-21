@@ -50,6 +50,8 @@ public sealed class EndToEndTests
         await ops.PublishHierarchyAsync(root.CertificatePath, issuing.CertificatePath, rootCrl);
         ops.UnlockIssuing(issuing.CertificatePath, issuing.KeyPath, Pass);
         await ops.PublishIssuingCrlAsync();
+        // The OCSP URL is in every subscriber certificate, so the responder goes live first.
+        await ops.RenewOcspResponderAsync("Example OCSP Responder G1");
 
         // Import two subscribers.
         var import = await ops.ImportSubscribersAsync(
@@ -89,8 +91,8 @@ public sealed class EndToEndTests
         var verifyRc = Verify(P, cert, expectRevoked: false, out var verifyOut);
         Assert.True(verifyRc == 0, verifyOut);
 
-        // OCSP: renew the responder, then query it with OpenSSL.
-        await ops.RenewOcspResponderAsync("Example OCSP Responder G1");
+        // OCSP: the responder named in the certificate answers "good".
+        Assert.Contains("http://localhost", string.Join(",", cert.Extensions.OfType<X509AuthorityInformationAccessExtension>().Single().EnumerateOcspUris()));
         Assert.Contains(": good", Ocsp(P));
 
         // Alice revokes with a step-up code; OCSP reflects it at once, the CRL after re-signing.

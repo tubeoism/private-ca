@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Document | private-ca CP/CPS, short form |
-| Version | 0.1 (draft, phase 0) |
+| Version | 0.2 (draft) |
 | Policy OID | `2.25.102381839789256677817083431752719801419.1` |
 | Structure | Condensed from RFC 3647; sections keep its numbering |
 | Status | Draft until approved by the Policy Owner |
@@ -32,7 +32,7 @@ private-ca is a two-tier internal public key infrastructure:
 Root CA (offline, RSA 4096, 20 years)
 └── Issuing CA (admin machine, RSA 3072, 10 years)
     ├── User document-signing certificates (RSA 3072, 3 years)
-    └── OCSP responder certificate (phase 3, ECDSA P-256, short-lived)
+    └── OCSP responder certificate (ECDSA P-256, 90 days)
 ```
 
 ### 1.2 Document name and identification
@@ -81,7 +81,7 @@ Policy Owner's approval. The version table at the top is updated with every chan
 |---|---|---|
 | CA certificates | `{BASE_URL}/ca/{issuer-serial-hex}.crt` (DER) | HTTP |
 | CRLs | `{BASE_URL}/crl/{issuer-serial-hex}.crl` (DER, `application/pkix-crl`) | HTTP |
-| OCSP (phase 3) | `{BASE_URL}/ocsp` (RFC 6960, GET and POST) | HTTP |
+| OCSP | `{BASE_URL}/ocsp` (RFC 6960, GET and POST) | HTTP |
 | This document | `{BASE_URL}/cps` | HTTPS |
 
 CRL and AIA paths are served over plain HTTP because revocation checkers do not follow HTTPS
@@ -127,7 +127,7 @@ revoke any certificate directly from the admin console.
 | CRL issuance, Issuing CA | `nextUpdate` = 7 days; re-signed daily while the admin console runs and after every revocation sync. The Worker alerts the CA Administrator when less than 48 hours remain |
 | CRL issuance, Root CA | `nextUpdate` = 12 months; re-signed at least yearly and immediately if the Issuing CA is revoked |
 | CRL content | CRL Number (strictly increasing), Authority Key Identifier, reason code per entry. The Worker rejects an upload whose CRL Number is not higher than the current one |
-| OCSP (phase 3) | Delegated responder certificate issued by the Issuing CA; responses valid 24 hours |
+| OCSP | Delegated responder certificate issued by the Issuing CA, key generated and held (wrapped) by the Worker; responses valid 24 hours; reflects a revocation as soon as it is recorded |
 | Key escrow | None. The CA does not hold copies of subscriber private keys |
 
 ## 5. Facility, management and operational controls
@@ -136,7 +136,7 @@ revoke any certificate directly from the admin console.
 |---|---|
 | Segregation of duties | Requester and approver are different people for every issue and re-issue |
 | Admin API access | Cloudflare Access service token plus a signature on every admin command by a registered admin key; signatures are stored in the audit log |
-| Audit log | Append-only (update and delete blocked by database triggers), hash-chained from phase 3, exported by the admin console at least monthly |
+| Audit log | Append-only (update and delete blocked by database triggers), hash-chained, exported by the admin console at least monthly |
 | Events logged | Imports, requests, approvals, rejections, issuance, revocation, CRL publication, admin key changes, sign-ins and failed one-time codes |
 | Log review | CA Administrator reviews the log monthly; Policy Owner reviews a sample quarterly |
 | Root key ceremony | Scripted, performed offline with a witness; the record (date, participants, key fingerprints, certificate hashes) is kept outside this repository |
@@ -147,13 +147,13 @@ revoke any certificate directly from the admin console.
 
 ## 6. Technical security controls
 
-| Item | Root CA | Issuing CA | Subscriber | OCSP responder (phase 3) |
+| Item | Root CA | Issuing CA | Subscriber | OCSP responder |
 |---|---|---|---|---|
 | Algorithm | RSA 4096 | RSA 3072 | RSA 3072 | ECDSA P-256 |
 | Signature hash | SHA-256 | SHA-256 | SHA-256 | SHA-256 |
 | Validity | 20 years | 10 years | 3 years | 90 days at most |
 | Generated where | Admin console, offline | Admin console | Subscriber's browser (WebCrypto) | Admin console |
-| Stored where | Encrypted PKCS#8 (AES-256, PBKDF2) on USB, offline | Admin machine (Windows CNG, non-exportable where possible, or encrypted file) | Subscriber's device, PKCS#12 with AES-256 | Worker secret |
+| Stored where | Encrypted PKCS#8 (AES-256, PBKDF2) on USB, offline | Admin machine, encrypted PKCS#8 file (hardware token optional later) | Subscriber's device, PKCS#12 with AES-256 | D1, AES-GCM wrapped with a Worker secret |
 | Passphrase | At least 20 characters, kept in a password manager | Same | Chosen by subscriber | n/a |
 
 Validity rules:
