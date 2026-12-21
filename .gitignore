@@ -1,0 +1,76 @@
+# ---------------------------------------------------------------------------
+# Key material and certificate containers: never commit
+# ---------------------------------------------------------------------------
+*.key
+*.pem
+*.p8
+*.pk8
+*.pkcs8
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.kdbx
+*.ppk
+*.gpg
+*.asc
+id_rsa*
+id_ecdsa*
+id_ed25519*
+private/
+keys/
+ca-store/
+ceremony-output/
+
+# ---------------------------------------------------------------------------
+# Secrets and environment files
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+secrets/
+*.secret
+*.secrets
+appsettings.*.local.json
+appsettings.Development.json
+*.user.json
+
+# ---------------------------------------------------------------------------
+# Real user data and local databases
+# ---------------------------------------------------------------------------
+data/
+imports/
+exports/
+*.csv
+*.xlsx
+*.xls
+!**/samples/*.csv
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ---------------------------------------------------------------------------
+# Build output and tooling
+# ---------------------------------------------------------------------------
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+publish/
+# Node / Cloudflare
+node_modules/
+.wrangler/
+dist/
+.mf/
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
