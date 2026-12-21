@@ -17,8 +17,4 @@
     <ProjectReference Include="..\PrivateCa.Core\PrivateCa.Core.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
-  </ItemGroup>
-
 </Project>
